@@ -1,12 +1,16 @@
 import java.io.File
-import kotlin.math.*
-fun main(){
-    val nodes=(0..95).map { i ->
-        val a=PI*i/8-PI/2
-        val r=84+2.21*i
-        listOf((403+r*cos(a)).roundToInt(),(404+r*sin(a)).roundToInt())
+
+fun main() {
+    val hoops = (0..95).map { i ->
+        listOf(i / 16 * 16 + (i + 1) % 16, i / 16 * 16 + (i + 15) % 16)
     }
-    val links=nodes.indices.flatMap { i -> listOf(1,16).filter { i+it in nodes.indices }.map { listOf(i,i+it) } }
-    check(nodes.distinct().size==96)
-    File("routes.js").writeText("const nodes=$nodes,links=$links;")
+    val bridges = (0..15).flatMap { a ->
+        (3..5).flatMap { b ->
+            (3..5).map { c ->
+                listOf(a, (a + b) % 16, (a + b + c) % 16, (a + b + c + 3) % 16)
+            }
+        }
+    }
+    check(bridges.all { it.distinct().size == 4 })
+    File("routes.js").writeText("const hoops=$hoops,patterns=$bridges;")
 }

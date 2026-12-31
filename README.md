@@ -1,21 +1,28 @@
-# Neural Heist
+# Neural Heist • Nocturne
 
-[Play in your browser](https://tejas281197-web.github.io/neural-heist/) or download the repository, extract it and open index.html. No login, server, installation or network connection is needed for local play. Designed for a landscape booth screen. Use a current desktop browser.
+[Play Nocturne](https://tejas281197-web.github.io/neural-heist/) · [Read the methodology](METHODOLOGY.md)
 
-## The challenge
+![The clockwork vault](cover.png)
 
-Click a node to send the teal ship through three gold cores and escape through the top gate in 90 seconds. Up moves inward, down outward, right clockwise and left counterclockwise. WASD works too. Swipe or tap the direction controls on touch devices. Space pauses. Collect teal squares for energy. Q launches a decoy, E conceals your movements and R exposes planned hunter routes. Contact still costs a shield during blackout.
+Open index.html locally or use the standalone Nocturne.html. No external assets, subscriptions or network access are needed. Use a landscape display or desktop browser for precision.
 
-## For judges
+Tap the three gold prisms, then EXIT. Pick intermediate waypoints to dodge hunters. Gold bridges move clockwise every seven seconds. Reverse moves the highlighted bridges back two positions and resets the countdown. Passages already entered can be completed. Arrows and WASD follow screen directions along connected paths. Tap once to cruise along a ring or connected bridges. Press the opposite of your last direction key, the arrow pointing back on screen, or X for an instant U-turn. Tap the same direction to stop. F controls bridges separately. Keys and costs are shown on each tool. Use Space to pause and How to play for controls.
 
-Choose AI demo to watch a deterministic computer player complete the route. After extraction choose Mind replay and scrub the timeline. Around 3 seconds a decoy distracts a hunter. Compare the predicted junction choices before and after Blackout. Play again to try a different strategy. Only the personal best is persisted locally.
+The violet trace records the Oracle's initial plan. The Oracle can retarget after detecting a scan. Compare its trace with the red paths in Review. The hunters use graph distances and weighted direction counts, including a preference for straight travel. Percentages are relative weights, not accuracy estimates. Adaptive mode inherits damped direction counts from completed Adaptive human runs. Booth mode always starts with fresh counts. Clear saved counts in How to play. Retries and the AI demo ignore saved counts. Select the vault number to enter an eight-digit hexadecimal code.
 
-## How NEXUS works
+The seed drives a 32-bit linear congruential generator. Six closed tracks and four bridges per neighboring pair guarantee connected routes after every shift. Kotlin generates the permitted bridge patterns and track links. JavaScript recalculates breadth-first distances on each shift. Canvas draws the projected dial and Web Audio synthesizes optional effects.
 
-Three hunters pursue the latest observed position, anticipate a four-step destination, or guard a remaining objective. The Oracle counts observed directions at junctions with a one-count prior and a forward bias. Its displayed percentage is a relative weight among available exits, not measured accuracy. After a successful lure, fewer hunters chase copies. Learning resets per run. The replay stores the actual simulation at ten snapshots per second.
+Run node test.cjs then node pack.cjs with Node 22. Existing routes.js is included. To regenerate it, compile Routes.kt with Kotlin JVM 2.1.21 or 2.3.21 and run its main function in this folder, or use build.ps1 with the Gradle 9.6.1 lib directory. The build does not publish anything.
 
-## How it was built
 
-The JetBrains Kotlin 2.3.21 JVM compiler compiled Routes.kt. This program generates the spiral coordinates and candidate links. Each new vault uses a random 32-bit seed. A seeded shuffle and randomized Kruskal algorithm connect every node. Additional links eliminate dead ends and introduce cycles. Breadth-first search computes shortest distances. Copy vault link to reproduce a board. The AI demo uses seed 1. JavaScript runs the decision model and fixed-step simulation. Canvas draws the artwork. Sound effects use Web Audio. Codex assisted with implementation, testing and documentation. No external game assets or paid APIs.
+## Event setup
 
-Run node test.cjs with Node 22. To regenerate routes with a standalone Kotlin compiler run kotlinc Routes.kt -include-runtime -d routes.jar then java -jar routes.jar in this folder. Alternatively build.ps1 uses the Kotlin compiler bundled in Gradle 9.6.1 on Windows. Run node pack.cjs to create a single HTML file one directory above the project.
+Use one play station per scoreboard. Open Top 10 and select Open spectator display, then place that window on the second screen. Use the same browser profile. Booth mode is the default. The top ten are anonymous, ordered by score and then earliest entry. They reset at local midnight. Completed human booth runs count, including retries and losses. AI and Adaptive runs never enter the standings. Local storage holds scores on this device. If persistence is blocked, keep the play page open. For reliable window sharing use localhost rather than file URLs.
+
+Results reset after 15 seconds, paused sessions and replays after 45 seconds of inactivity. Select New vault for an immediate handoff. Close the guide before handing over the controls. A score is a casual local record, not a verified tournament result.
+
+Run node serve.cjs from this directory to serve the game at http://127.0.0.1:4314/ with Node 22. No network connection is needed. Choose a different port with node serve.cjs 4320 if the preview is already running. Stop the server with Ctrl+C. The standalone Nocturne.html is generated by node pack.cjs.
+
+## Developer tools
+
+IntelliJ IDEA Community 2025.2.6.6 formatted Routes.kt using the IDE command-line formatter. Its bundled Kotlin JVM compiler 2.1.21 compiled Routes.kt with JDK 17. The resulting generator produced routes.js identical to the Gradle-distributed compiler build. JavaScript and Canvas implement gameplay, input and rendering. Codex assisted in design, implementation, documentation and testing. The simulation is local and uses no cloud AI.

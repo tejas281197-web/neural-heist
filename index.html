@@ -1,9 +1,101 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Neural Heist • NEXUS</title>
-<style>*{box-sizing:border-box}body{background:#060b19;color:#b8cae7;margin:0;text-align:center;font:16px system-ui}main{max-width:min(1200px,146vh);margin:auto}canvas{display:block;width:100%;touch-action:none;cursor:pointer}button{background:#14223c;color:white;border:1px solid #334e71;padding:10px 14px;margin:3px;border-radius:9px;cursor:pointer;font:inherit}button:hover,button:focus-visible{border-color:cyan;color:cyan}input{width:65%;accent-color:cyan}summary{cursor:pointer;padding:9px;color:#92a6c8}p{max-width:740px;margin:10px auto;line-height:1.6}#pad{display:none}@media(pointer:coarse),(max-width:700px){#pad{display:block}button{padding:10px;font-size:14px}canvas{width:100%}body{font-size:14px}}</style>
-<main><canvas width="1200" height="760" aria-label="Neural Heist. Enter to start, arrows to move. Q decoy, E blackout, R mind link. Space pauses."></canvas>
-<section id="review" hidden><input type="range" min="0" value="0" aria-label="Replay time"><output></output><div id="events"></div></section>
-<div id="pad"><button data-k="ArrowLeft">←</button><button data-k="ArrowUp">↑</button><button data-k="ArrowDown">↓</button><button data-k="ArrowRight">→</button><button data-k="q">Decoy</button><button data-k="e">Hide</button><button data-k="r">Link</button></div>
-<button id="start">Start heist</button><button id="same" hidden>Retry vault</button><button id="copy">Copy vault link</button><button id="demo">AI demo</button><button id="sound">Sound off</button><button id="replay" hidden>Mind replay</button>
-<summary id="help">Tap a node to navigate · ↑ inward ↓ outward ← counterclockwise → clockwise · Q decoy · E blackout · R predictions</summary>
-<details><summary>Field guide</summary><p>Tap any connected node to dispatch the teal ship along the shortest path. Tap a different node to change course. Arrow keys override the route. Collect three gold diamonds and reach the top gate within 90 seconds. Teal squares restore energy. Red hunters cost a shield on contact, even in blackout.</p><p>Q sends a copy ahead for four seconds. E conceals movement for three seconds. R reveals the hunters’ planned paths for four seconds. Turn the same way at junctions to bias the Oracle, then break your pattern. After a match, select Mind replay and drag the timeline to inspect the plans.</p></details></main>
-<script src="routes.js"></script><script src="game.js"></script><script src="render.js"></script><script src="ui.js"></script></html>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nocturne • Neural Heist</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 65% 44%,#112e39,transparent 60%),#050d14;color:#f9edd7;font:16px/1.5 "Segoe UI",sans-serif;--gold:#efc586;--mint:#7df0dc;--line:#ffffff21}main{max-width:1520px;margin:auto;padding:0 4vw}header,footer,.row,button,.stats{display:flex;align-items:center;justify-content:space-between;gap:10px}header,footer{height:68px;border-bottom:1px solid var(--line)}header b,small,.cap,kbd,footer{font:600 12px Consolas,monospace;letter-spacing:2px;color:var(--gold)}header b{font-size:15px;letter-spacing:4px}header b::before{content:'✧';font-size:25px;margin-right:12px;vertical-align:middle}article{display:grid;grid-template-columns:32% 68%;align-items:center;min-height:calc(100svh - 131px)}section{padding:20px 0;z-index:1}h1{font:normal clamp(48px,5.7vw,87px)/1 Georgia;letter-spacing:-.055em;margin:10px 0 15px}p{color:#aec0c9;margin:0 0 20px;max-width:390px}.stats{padding:15px 0;border-block:1px solid var(--line)}.stats strong{display:block;font:26px Georgia;margin-top:5px}small{font-size:11px;color:#93aab5}button{background:none;color:#dce6e6;border:none;padding:9px 0;cursor:pointer;font:inherit}button:hover,button:focus-visible{color:var(--mint)}button:disabled{opacity:.52;cursor:default}button[hidden],[hidden]{display:none!important}#primary{width:100%;padding:15px 21px;background:linear-gradient(110deg,#f8deb0,#d9a966);color:#161613;font-weight:700;border-radius:5px;margin:12px 0 4px}#primary:hover{filter:brightness(1.13)}#primary:after{content:'⟶';font-size:22px}#tools{display:grid;grid-template-columns:1fr 1fr;gap:7px}#tools button{background:#ffffff06;border:1px solid var(--line);border-radius:5px;padding:8px;font-size:14px;justify-content:start}kbd{color:var(--mint);padding:3px 5px;border:1px solid #73d7c852;border-radius:3px}em{margin-left:auto;font:12px Consolas;color:#acc6ca}.meter{height:3px;background:#ffffff20;margin:6px 0 15px}#bar{background:var(--mint);height:100%}#energy,#report,#hp{color:var(--mint)}#report{font-size:14px;min-height:23px}aside{text-align:center;position:relative}canvas{width:100%;max-height:calc(100svh - 149px);aspect-ratio:960/910;object-fit:contain;touch-action:none;cursor:crosshair;display:block;margin:auto}footer{border-top:1px solid var(--line);border-bottom:0;color:#94acb5;letter-spacing:1px;height:60px}footer button{font-size:13px}#review input{width:100%;accent-color:var(--mint)}dialog{background:#0c1c27;color:#ffedcb;border:1px solid #93794c;max-width:min(92vw,520px);padding:28px;border-radius:10px}dialog::backdrop{background:#000b}dialog p{max-width:none}#sub{color:#8da6b5;font:13px Consolas;letter-spacing:1px}.row{flex-wrap:wrap}#shift{color:var(--gold)}#events{font-size:13px;color:#acc2cb}
+@media(max-width:850px){main{padding:0 4vw}article{display:flex;flex-direction:column;min-height:0}aside{order:-1;width:100%}section{width:100%;padding:0 0 14px}canvas{max-height:52svh}h1{font-size:42px;margin:4px 0}header{height:50px}header b{font-size:12px}header .row{font-size:13px}footer{font-size:10px}#sub{font-size:11px}body.active h1,body.active #intro,body.active #edition{display:none}.stats{padding:5px 0}.stats strong{font-size:20px}#primary{padding:8px 18px}p{font-size:14px;margin-bottom:10px}}
+
+@media(max-width:850px){
+ section{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6px 14px}
+ #edition,#intro{display:none}h1{font-size:34px}
+ .stats{border:0}.stats strong{font-size:17px}small{font-size:10px}
+ section>.row[style]{margin:0!important}.meter{margin:0}
+ #tools,#report,#review{grid-column:1/-1}#tools{grid-template-columns:repeat(4,1fr)}
+ #primary{margin:2px 0}section>.row button{font-size:13px}#report{text-align:center}
+ body.active .stats{grid-column:1/-1}body.active #primary{grid-column:1/-1}
+ canvas{max-height:55svh}footer{height:36px}
+}
+@media(max-width:560px){
+ #tools{grid-template-columns:1fr 1fr}#tools button{padding:5px}
+ h1{font-size:26px}.stats{grid-column:1/-1}section{gap:4px 9px}
+ h1{grid-column:1/-1;text-align:center}canvas{max-height:46svh}
+ #report{font-size:12px}footer{letter-spacing:0}footer button{font-size:11px}
+ header b{letter-spacing:1px}header b::before{margin-right:4px}
+}
+#hint{display:none}@media(max-width:850px){#hint{display:block;margin:0 auto 4px;font-size:13px}}
+#board{width:min(540px,94vw)}#board ol{padding:0;list-style:none}#board li{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;border-bottom:1px solid var(--line);padding:9px 0}#board li:first-child{color:var(--mint)}#board li b{font-family:Consolas,monospace}#board li span{text-align:right}#analysis{font-size:13px;color:#c2d5d9}#reset{color:var(--gold);font-size:13px}#mode{color:var(--mint)}#board h2{font:36px Georgia;margin:8px 0}#ranking{font-variant-numeric:tabular-nums}
+body.audience main,body.audience #board .row{display:none}body.audience #board{position:static;display:block;max-height:none;background:none;border:0;width:min(86vw,1050px);margin:3vh auto;font-size:clamp(16px,2.3vh,35px)}body.audience #board h2{font-size:clamp(40px,6vh,90px)}body.audience #board li{padding:1vh 0}
+@media(max-width:620px){header{height:auto;flex-wrap:wrap;gap:0}header .row{width:100%;justify-content:space-between}header button{padding:3px 0}header b{display:none}footer button{font-size:10px}#board{padding:18px}}
+
+#guideBox{width:min(1040px,96vw);max-width:96vw;max-height:94svh;padding:0;border:1px solid #6e624a;border-radius:18px;overflow:hidden;color:#fff1d7;background:#0b1923}
+#guideBox[open]{display:flex;flex-direction:column}
+.guideTop,.guideBottom,#guideBox nav{display:flex;align-items:center;gap:14px;padding:12px 26px;border-bottom:1px solid var(--line);flex-shrink:0}
+.guideTop h2{margin:0 auto 0 0;font:32px Georgia}
+#number{font:14px Consolas;color:var(--gold)}
+#close{font:30px Georgia;padding:0 6px}
+#guideBox nav{gap:6px;padding-block:8px;flex-wrap:wrap}
+#guideBox nav button{padding:8px 12px;font-size:14px;border-radius:6px}
+#guideBox [aria-pressed=true]{background:#1c403e;color:var(--mint)}
+#guideBody{overflow:auto;display:grid;grid-template-columns:44% 1fr;gap:26px;padding:22px 26px;min-height:0;align-items:start}
+#guideBody figure{position:sticky;top:0;margin:0;background:radial-gradient(#18333d,#050f19);border:1px solid var(--line);border-radius:12px}
+#guideBox canvas{height:auto;max-height:46svh;width:100%;cursor:default;touch-action:auto}
+#caption{font-size:14px;padding:10px 18px 16px;color:#bed0d8;border-top:1px solid var(--line)}
+.lesson h3{font:29px Georgia;margin:0 0 14px}
+#guideBox p,#guideBox li{max-width:none;color:#c3d4dc;font-size:16px;line-height:1.5;margin:0 0 12px}
+#guideBox b{color:#fff1d7}#guideBox ol{padding-left:23px}#guideBox li::marker{color:var(--mint);font-weight:bold}
+#guideBox .tip{background:#112e35;padding:12px 14px;border-left:3px solid var(--mint);margin-bottom:0}
+.guideBottom{border-top:1px solid var(--line);border-bottom:none;justify-content:space-between}
+#advance{background:var(--gold);padding:10px 22px;border-radius:6px;color:#08161c;font-weight:700}
+@media(max-width:760px){#guideBody{display:block;padding:14px 18px}#guideBody figure{position:static;margin-bottom:16px}#guideBox canvas{max-height:31svh}#guideBox nav{gap:2px;padding:6px}#guideBox nav button{font-size:13px;padding:6px}#guideBox p,#guideBox li{font-size:15px}.guideTop,.guideBottom{padding:9px 16px}.guideTop h2{font-size:26px}}
+</style>
+<main><header><b>NEURAL HEIST</b><div class="row"><button id="mode" title="Switch play mode">Booth ▾</button><button id="scores">Top 10</button><button id="guide">How to play</button><button id="sound">Sound off</button></div></header>
+<article><section><div class="cap" id="edition">01 &nbsp; / &nbsp; THE CLOCKWORK VAULT</div><h1>Nocturne</h1>
+<p id="intro">Steal three gold prisms. Escape at twelve o’clock. Tap a destination to steer your ship as the bridges turn.</p>
+<div class="stats"><div><small>PRISMS</small><strong id="cores"></strong></div><div><small>SHIELDS</small><strong id="hp"></strong></div><div><small>SCORE</small><strong id="score"></strong></div></div>
+<div class="row" style="margin-top:14px"><small>ENERGY</small><small id="energy"></small></div><div class="meter"><div id="bar"></div></div>
+<div id="tools"><button title="Lure hunters with a copy"><kbd>Q</kbd>Echo<em></em></button><button title="Hide your position for three seconds"><kbd>E</kbd>Veil<em></em></button><button title="Scan plans. Oracle may bluff."><kbd>R</kbd>Scan<em></em></button><button title="Reverse the highlighted bridges"><kbd>F</kbd>Reverse<em></em></button></div>
+<button id="primary">Start heist</button><div class="row"><button id="demo">▷ Watch AI play</button><button id="retry" hidden>Retry vault</button><button id="replay" hidden>Review</button><button id="new">New vault ↻</button></div>
+<div id="review" hidden><input aria-label="Replay time" type="range" min="0" value="0"><div id="events"></div></div>
+<div id="analysis"></div><div id="reset"></div><div id="report" role="status"></div></section>
+<aside><canvas width="960" height="910" aria-label="Vault with six rings. Select a destination or use arrow keys."></canvas><p id="hint">Tap three gold prisms, then EXIT. Opposite key or X to reverse.</p><div id="sub"><span id="shift"></span> &nbsp; / &nbsp; <span id="status"></span></div></aside></article>
+<footer><button id="seed" title="Load vault code"></button><button id="share">Copy vault code</button><span id="best"></span></footer></main>
+<dialog id="guideBox" aria-labelledby="guideTitle">
+<div class="guideTop"><h2 id="guideTitle">How to play</h2><span id="number"></span><button id="close" aria-label="Close guide">×</button></div>
+<nav aria-label="Guide chapters"><button>First heist</button><button>Steering</button><button>Bridges</button><button>Abilities</button><button>Results</button></nav>
+<div id="guideBody"><figure><canvas id="example" width="960" height="910" role="img"></canvas><figcaption id="caption"></figcaption></figure>
+<div aria-live="polite">
+<div class="lesson" data-caption="Follow the teal route from your ship (1) to a prism (2). Return to the top gate (3) after collecting all three.">
+<h3>Three prisms. One escape.</h3>
+<p>You have <b>90 seconds</b> and <b>three shields</b>. The clock in the middle counts down.</p>
+<ol><li><b>Find your ship.</b> The teal arrow starts at six o’clock. Select Start heist, then tap a gold diamond.</li>
+<li><b>Collect all three.</b> Your ship follows the shortest open path. If a red hunter cuts you off, tap a different junction to dodge it. You can take the prisms in any order.</li>
+<li><b>Get out.</b> When EXIT turns green and reads ESCAPE, tap the gate at twelve o’clock. Reach it before time runs out.</li></ol>
+<p class="tip">First try? Select Watch AI play on the start screen to see a complete run.</p></div>
+<div class="lesson" hidden data-caption="At A the ship is on the lower right. Tap B to route back, or press X mid-flight to retrace your last move.">
+<h3>Steer without holding a key</h3>
+<p><b>Mouse or touch.</b> Tap a prism, light or junction. The teal line shows your route. Tap another point to change it. The ship stops at its destination.</p>
+<p><b>Keyboard.</b> Use <kbd>↑</kbd> <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd> or <kbd>W A S D</kbd>. Tap once to cruise along the ring. Tap the same direction again to stop at the next node.</p>
+<p><b>Turn back instantly.</b> Press the opposite direction or <kbd>X</kbd>, even halfway across a bridge. X always reverses your current path.</p>
+<p class="tip">Try it from the starting point. Tap → to move right, then ← to double back. Press Space to pause or resume.</p></div>
+<div class="lesson" hidden data-caption="A marks a gold bridge. B marks its next clockwise position. The small gold lights appear two seconds before the shift.">
+<h3>Time your crossing</h3>
+<p>The six rings are numbered from the center outward. You can only change rings at a bridge. A gold bridge moves next.</p>
+<p><b>Read the countdown.</b> “Ring 03 · 2s” means the bridges between rings 3 and 4 will move one position clockwise in two seconds.</p>
+<p><b>Cross now or wait.</b> A crossing already underway finishes safely. If you tapped a destination, your ship recalculates its route after the shift.</p>
+<p class="tip"><kbd>F</kbd> moves the highlighted bridges back two positions and restarts the seven-second clock. <kbd>X</kbd> turns your ship around.</p></div>
+<div class="lesson" hidden data-caption="The violet copy (Q) draws hunters away from your teal ship. Violet dashes show the Oracle’s forecast. Red dashes show other hunters’ routes.">
+<h3>Outsmart the hunters</h3>
+<p>Tap a tool or press its key. Start with 80 energy. Teal lights restore 14 each and prisms restore 20, up to 100.</p>
+<p><kbd>Q</kbd> <b>Echo · 20 energy</b><br>Launch a copy for up to 5 seconds. A hunter that catches it freezes for 2 seconds. Turn away after launching. Recharges in 5 seconds.</p>
+<p><kbd>E</kbd> <b>Veil · 30 energy</b><br>Hide your position for 3 seconds. Hunters pursue your last signal. Contact still hurts. Recharges in 8 seconds.</p>
+<p><kbd>R</kbd> <b>Scan · 15 energy</b><br>See routes for 4 seconds. The Oracle can change targets after the first second. Watch its movement before committing. Recharges in 6 seconds.</p>
+<p><kbd>F</kbd> <b>Reverse · 20 energy</b><br>Shift the gold bridges to open a shortcut or break a pursuit. Recharges in 4 seconds.</p></div>
+<div class="lesson" hidden data-caption="An example AI finish. Your own results show points, time, hits and successful distractions.">
+<h3>Beat your score</h3>
+<p>Each prism earns <b>500 points</b>, a teal light earns <b>20</b>, and a hunter catching your echo earns <b>150</b>. Escape for 20 extra points per second remaining, rounded up.</p>
+<p><b>Hit by a hunter?</b> You lose one shield and return to the start with three seconds of protection. You keep your prisms. Losing the third shield ends the run.</p>
+<p><b>Review</b> lets you scrub through the chase. Compare the violet forecast with the real red routes. Retry vault repeats the board. New vault changes the layout.</p>
+<p><b>Booth</b> starts fresh and ranks human runs in Top 10 until midnight. Results reset after 15 seconds. <b>Adaptive</b> remembers your habits locally and skips ranking. Switch modes from the header between runs.</p>
+<button id="forget">Clear learned habits</button></div>
+</div></div>
+<div class="guideBottom"><button id="previous">← Previous</button><button id="advance">Next →</button></div></dialog>
+<dialog id="board"><div class="cap">NOCTURNE &nbsp; / &nbsp; LOCAL SCORES</div><h2>Today’s top ten</h2><p id="total"></p><ol id="ranking"></ol><div class="row"><button id="wall">Open spectator display ↗</button><button id="back">Back →</button></div><small id="storageNote"></small></dialog>
+<script src="routes.js"></script><script src="game.js"></script><script src="render.js"></script><script src="booth.js"></script><script src="ui.js"></script><script src="guide.js"></script></html>
