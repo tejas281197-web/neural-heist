@@ -1,19 +1,19 @@
-# Nocturne | Why the right arrow moved left
+# When the ship took the wrong bridge
 
-At the bottom of a clock face, clockwise motion goes left. That was the first thing a player noticed about the controls in Neural Heist. The original mapping made sense to the maze generator and felt wrong to the person steering.
+The most useful playtest report was simple. Left and Right felt predictable until the player entered a bridge. The original implementation treated motion along a ring and motion between rings as changes to a single direction. A repeated bridge input could schedule another crossing. Starting on a bridge could leave no angular heading to resume.
 
-## From feedback to a repeatable test
+## How we investigated
 
-I used Codex to iterate on the controls and write regression tests. The first correction projected every available exit onto the requested screen direction. That fixed the direction but left the ship creeping one step at a time. Playtesting led to continuous travel at 175 milliseconds per segment. A second design change let the player reverse immediately by swapping the endpoints and mirroring the time already spent travelling. The ship stays at the same point on the arc when it turns back.
+The developer supplied playtest observations and chose the intended movement rules. Codex helped inspect state transitions, implement Kotlin changes and generate regression checks. JetBrains IntelliJ IDEA Community’s bundled Kotlin compiler supported the initial JVM port. Its command-line formatter was applied to the simulation, desktop entry point, renderer and illustrated guide. Gradle Kotlin DSL builds the game and the Windows runtime is packaged with jpackage.
 
-The tests in [test.cjs](test.cjs) now check the direction at all 96 positions, reverse on every edge of a sample vault at four fractions of a move, and check that the player can turn back again after a curve. That made small control changes easier to verify without manually replaying every junction.
+The solution separates the orbit heading from the next bridge request. The same vertical input during a crossing is ignored. A horizontal input changes the exit heading. An opposite bridge input reverses along the current segment by swapping endpoints and mirroring elapsed travel time. This keeps the rendered position continuous.
 
-## Where IntelliJ IDEA helped
+## Evidence that can be reproduced
 
-The motion code depends on consistent ring links. I used IntelliJ IDEA Community 2025.2.6.6 through its command-line formatter on [Routes.kt](Routes.kt), then its bundled Kotlin JVM compiler 2.1.21 and Java 17 to regenerate [routes.js](routes.js). I compared the result with a separate Kotlin 2.3.21 build. Both produced the same output, so I could test movement changes against a stable track definition.
+Open Engine.kt and BridgeChecks.kt under src/main/kotlin. Run the verification entry point in README.md. It exercises 800 crossing cases across both directions, alternate key mappings, repeated input, heading changes, solo and split screen. A separate regression covers starting on a bridge and reversing partway across.
 
-The full project inspection could not resolve the Java SDK. I relied on the successful compilation, file comparison and runtime tests for verification. Codex ran separately from IntelliJ. I did not use Junie or JetBrains Air.
+The next problem was different. A correctly drawn button could still select the wrong option because Java2D measured from the top of the window and the OpenGL viewport measured from the bottom. The packaged smoke test now feeds clicks through the viewport and checks the resulting selections.
 
-## What carried over to the booth
+For the booth edition we applied the same approach to reset behavior. Booth.kt runs 100 automated sessions and checks fresh state, score ordering, ability gating, idle handling and local date rollover. Automated tests catch regressions. Whether a new player understands the first move without coaching still requires a real playtest.
 
-The same testing approach caught another issue. Learning between rounds makes practice interesting but gives a new visitor someone else's opponent. Booth mode now resets those weights and keeps only anonymous local rankings. The test suite simulates 200 consecutive fresh starts, and a browser check verified that the second window received a score before the play station reset.
+This account covers the tools actually used. The in-game hunter is a deterministic prediction heuristic. No cloud AI service, JetBrains AI agent or external esports dataset is needed to run it.
